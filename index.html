@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hipsómetro de Campo - Cátedra de Dasonomía</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .faculty-logo {
+      height: 42px;
+      width: auto;
+      max-width: 110px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 3px 6px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .chair-subtitle {
+      font-size: 0.8rem;
+      color: #86efac;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #1d4ed8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 0 0 10px 0;
+      font-weight: 700;
+    }
+
+    /* Visor de cámara + retículo */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 360px;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      color: var(--muted);
+      background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+    }
+
+    .cam-fallback.hidden {
+      display: none;
+    }
+
+    /* Retículo central */
+    .reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle-h-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: rgba(56, 189, 248, 0.55);
+    }
+
+    .reticle-cross-h {
+      position: relative;
+      width: 54px;
+      height: 2px;
+      background: #f8fafc;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .reticle-cross-v {
+      position: absolute;
+      width: 2px;
+      height: 54px;
+      background: #f8fafc;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .reticle-ring {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .hud-pill.warn {
+      background: rgba(127, 29, 29, 0.88);
+      border-color: #fca5a5;
+      color: #fecaca;
+    }
+
+    .alert-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .alert-banner.angle-alert {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+    }
+
+    .alert-banner.error-alert {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--info);
+      border-color: transparent;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-info {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #271500;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      color: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .reading-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .reading-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .reading-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .height-result {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #052e16 0%, #0f172a 100%);
+      border: 1px solid #16a34a;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .height-big {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #4ade80;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 14px 0;
+    }
+
+    footer {
+      margin-top: 18px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-box">
+      <img
+        src="logo.png"
+        alt="Logo de la Facultad"
+        class="faculty-logo"
+        onerror="this.style.display='none'"
+      />
+      <div class="brand-titles">
+        <h1>Hipsómetro de Campo</h1>
+        <span class="chair-subtitle">Cátedra de Dasonomía</span>
+      </div>
+    </div>
+    <span id="sensorStatus" class="badge">Sensor: pendiente</span>
+  </header>
+
+  <main>
+    <!-- 1. Permisos y Visor -->
+    <section class="card">
+      <div class="card-title">1. Cámara y Sensor de Inclinación</div>
+
+      <div class="grid-3" style="margin-bottom: 10px;">
+        <button id="btnEnableSensors" class="btn-info" type="button">Activar Sensor</button>
+        <button id="btnToggleCamera" class="btn-secondary" type="button">Iniciar Cámara</button>
+        <button id="btnCalibrateZero" class="btn-secondary" type="button">Calibrar 0°</button>
+      </div>
+
+      <div class="viewport-wrap">
+        <video id="videoFeed" autoplay playsinline muted></video>
+        <div id="camFallback" class="cam-fallback">
+          <strong>Visor de cámara apagado</strong>
+          <small style="margin-top: 6px; max-width: 300px;">
+            Podés activar la cámara trasera para apuntar con el retículo o usar directamente el ángulo del teléfono.
+          </small>
+        </div>
+
+        <div class="hud-top">
+          <div id="liveAngleHud" class="hud-pill">Ángulo: 0.0°</div>
+          <div id="offsetHud" class="hud-pill">Offset: 0.0°</div>
+        </div>
+
+        <div class="reticle" aria-hidden="true">
+          <div class="reticle-h-line"></div>
+          <div class="reticle-cross-h"></div>
+          <div class="reticle-cross-v"></div>
+          <div class="reticle-ring"></div>
+        </div>
+      </div>
+
+      <div id="angleAlert" class="alert-banner angle-alert">
+        ⚠️ <strong>Ángulo mayor a 45°:</strong> por encima de 45° el error trigonométrico aumenta rápido. Si es posible, alejate un poco del árbol para mejorar la precisión.
+      </div>
+
+      <div id="msgAlert" class="alert-banner error-alert"></div>
+    </section>
+
+    <!-- 2. Distancia y Captura de Ángulos -->
+    <section class="card">
+      <div class="card-title">2. Distancia y Captura de Ángulos</div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label for="distanceInput">Distancia horizontal al árbol (m)</label>
+          <input id="distanceInput" type="number" step="0.1" min="0.5" placeholder="Ej: 15.0" />
+        </div>
+        <div>
+          <label for="treeIdInput">ID / N° de árbol</label>
+          <input id="treeIdInput" type="text" placeholder="Ej: ARB-01" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label for="speciesInput">Especie (opcional)</label>
+          <input id="speciesInput" type="text" placeholder="Ej: Neltuma caldenia" />
+        </div>
+        <div>
+          <label for="notesInput">Observaciones (opcional)</label>
+          <input id="notesInput" type="text" placeholder="Ej: Pendiente suave, copa abierta" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <button id="btnCaptureApex" class="btn-primary" type="button">Fijar Ápice (Copa)</button>
+        <button id="btnCaptureBase" class="btn-warn" type="button">Fijar Base (Tronco)</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="reading-box">
+          <div class="reading-label">Ángulo Ápice (α)</div>
+          <div id="apexAngleDisplay" class="reading-val">--°</div>
+        </div>
+        <div class="reading-box">
+          <div class="reading-label">Ángulo Base (β)</div>
+          <div id="baseAngleDisplay" class="reading-val">--°</div>
+        </div>
+        <div class="reading-box">
+          <div class="reading-label">Distancia</div>
+          <div id="distDisplay" class="reading-val">-- m</div>
+        </div>
+      </div>
+
+      <div class="height-result">
+        <div>
+          <div style="font-size: 0.8rem; color: #bbf7d0; text-transform: uppercase; font-weight: 700;">
+            Altura estimada del árbol
+          </div>
+          <div id="formulaNote" style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">
+            Fijá distancia, ápice y base para calcular
+          </div>
+        </div>
+        <div id="heightResult" class="height-big">-- m</div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <button id="btnSaveRecord" class="btn-info" type="button">Guardar en Planilla</button>
+        <button id="btnClearAngles" class="btn-secondary" type="button">Limpiar Ángulos</button>
+      </div>
+    </section>
+
+    <!-- 3. Planilla de Campo y Exportación CSV -->
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <div class="card-title" style="margin: 0;">3. Planilla de Campo (<span id="recordCount">0</span>)</div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btnExportCsv" class="btn-primary btn-sm" type="button">Exportar CSV</button>
+          <button id="btnClearAll" class="btn-danger btn-sm" type="button">Borrar todo</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Especie</th>
+              <th>Dist (m)</th>
+              <th>α (°)</th>
+              <th>β (°)</th>
+              <th>Altura (m)</th>
+              <th>Alerta &gt;45°</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <tr>
+              <td colspan="8" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Cátedra de Dasonomía · <strong>Desarrollador Ing. Ftal Ramiro Vicente</strong>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "hipsometro_mediciones_v1";
+
+    const state = {
+      rawElevationDeg: 0,
+      calibratedElevationDeg: 0,
+      zeroOffsetDeg: 0,
+      sensorActive: false,
+      cameraStream: null,
+      apexDeg: null,
+      baseDeg: null,
+      lastHeightM: null,
+      records: []
+    };
+
+    const el = {
+      sensorStatus: document.getElementById("sensorStatus"),
+      btnEnableSensors: document.getElementById("btnEnableSensors"),
+      btnToggleCamera: document.getElementById("btnToggleCamera"),
+      btnCalibrateZero: document.getElementById("btnCalibrateZero"),
+      videoFeed: document.getElementById("videoFeed"),
+      camFallback: document.getElementById("camFallback"),
+      liveAngleHud: document.getElementById("liveAngleHud"),
+      offsetHud: document.getElementById("offsetHud"),
+      angleAlert: document.getElementById("angleAlert"),
+      msgAlert: document.getElementById("msgAlert"),
+      distanceInput: document.getElementById("distanceInput"),
+      treeIdInput: document.getElementById("treeIdInput"),
+      speciesInput: document.getElementById("speciesInput"),
+      notesInput: document.getElementById("notesInput"),
+      btnCaptureApex: document.getElementById("btnCaptureApex"),
+      btnCaptureBase: document.getElementById("btnCaptureBase"),
+      apexAngleDisplay: document.getElementById("apexAngleDisplay"),
+      baseAngleDisplay: document.getElementById("baseAngleDisplay"),
+      distDisplay: document.getElementById("distDisplay"),
+      heightResult: document.getElementById("heightResult"),
+      formulaNote: document.getElementById("formulaNote"),
+      btnSaveRecord: document.getElementById("btnSaveRecord"),
+      btnClearAngles: document.getElementById("btnClearAngles"),
+      recordCount: document.getElementById("recordCount"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnClearAll: document.getElementById("btnClearAll"),
+      recordsBody: document.getElementById("recordsBody")
+    };
+
+    function showMessage(text, isError = true) {
+      el.msgAlert.textContent = text;
+      el.msgAlert.className = "alert-banner show " + (isError ? "error-alert" : "angle-alert");
+    }
+
+    function hideMessage() {
+      el.msgAlert.className = "alert-banner";
+      el.msgAlert.textContent = "";
+    }
+
+    function degToRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    function formatDeg(val) {
+      if (val === null || Number.isNaN(val)) return "--°";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${val.toFixed(1)}°`;
+    }
+
+    function computeElevationFromOrientation(event) {
+      if (typeof event.beta !== "number") return null;
+      const screenAngle = (screen.orientation && typeof screen.orientation.angle === "number")
+        ? screen.orientation.angle
+        : (typeof window.orientation === "number" ? window.orientation : 0);
+
+      let elevation = 90 - event.beta;
+      if (Math.abs(screenAngle) === 90) {
+        elevation = typeof event.gamma === "number" ? -event.gamma : elevation;
+      }
+      return elevation;
+    }
+
+    function handleOrientation(event) {
+      const elev = computeElevationFromOrientation(event);
+      if (elev === null) return;
+
+      state.rawElevationDeg = elev;
+      state.calibratedElevationDeg = elev - state.zeroOffsetDeg;
+
+      const absAngle = Math.abs(state.calibratedElevationDeg);
+      const over45 = absAngle > 45;
+
+      el.liveAngleHud.textContent = `Ángulo: ${formatDeg(state.calibratedElevationDeg)}`;
+      el.liveAngleHud.classList.toggle("warn", over45);
+      el.offsetHud.textContent = `Offset: ${formatDeg(state.zeroOffsetDeg)}`;
+      el.angleAlert.classList.toggle("show", over45);
+    }
+
+    async function enableSensors() {
+      hideMessage();
+      try {
+        if (
+          typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function"
+        ) {
+          const response = await DeviceOrientationEvent.requestPermission();
+          if (response !== "granted") {
+            showMessage("Permiso de sensor denegado en el dispositivo. Revisá los ajustes del navegador.");
+            return;
+          }
+        }
+
+        if (!state.sensorActive) {
+          window.addEventListener("deviceorientation", handleOrientation, true);
+          state.sensorActive = true;
+        }
+        el.sensorStatus.textContent = "Sensor: activo";
+        el.sensorStatus.style.background = "#052e16";
+        el.sensorStatus.style.color = "#86efac";
+        el.sensorStatus.style.borderColor = "#16a34a";
+      } catch (err) {
+        showMessage("No se pudo activar el sensor: " + err.message);
+      }
+    }
+
+    async function toggleCamera() {
+      hideMessage();
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+        el.videoFeed.srcObject = null;
+        el.camFallback.classList.remove("hidden");
+        el.btnToggleCamera.textContent = "Iniciar Cámara";
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMessage("Este navegador no soporta acceso a cámara o la conexión no es HTTPS.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        el.videoFeed.srcObject = stream;
+        el.camFallback.classList.add("hidden");
+        el.btnToggleCamera.textContent = "Apagar Cámara";
+      } catch (err) {
+        showMessage("No se pudo abrir la cámara trasera: " + err.message);
+      }
+    }
+
+    function calibrateZero() {
+      hideMessage();
+      if (!state.sensorActive) {
+        showMessage("Primero activá el sensor para poder calibrar a 0°.");
+        return;
+      }
+      state.zeroOffsetDeg = state.rawElevationDeg;
+      el.offsetHud.textContent = `Offset: ${formatDeg(state.zeroOffsetDeg)}`;
+      showMessage(`Cero calibrado (offset aplicado: ${formatDeg(state.zeroOffsetDeg)}).`, false);
+    }
+
+    function recalculateHeight() {
+      const dist = parseFloat(el.distanceInput.value);
+      const hasDist = !Number.isNaN(dist) && dist > 0;
+      el.distDisplay.textContent = hasDist ? `${dist.toFixed(1)} m` : "-- m";
+
+      el.apexAngleDisplay.textContent = formatDeg(state.apexDeg);
+      el.baseAngleDisplay.textContent = formatDeg(state.baseDeg);
+
+      if (!hasDist || state.apexDeg === null || state.baseDeg === null) {
+        state.lastHeightM = null;
+        el.heightResult.textContent = "-- m";
+        el.formulaNote.textContent = "Fijá distancia, ápice y base para calcular";
+        return;
+      }
+
+      const tanTop = Math.tan(degToRad(state.apexDeg));
+      const tanBottom = Math.tan(degToRad(state.baseDeg));
+      const height = dist * (tanTop - tanBottom);
+
+      if (!Number.isFinite(height) || height < 0) {
+        state.lastHeightM = null;
+        el.heightResult.textContent = "Error";
+        el.formulaNote.textContent = "Verificá los ángulos de ápice y base";
+        return;
+      }
+
+      state.lastHeightM = height;
+      el.heightResult.textContent = `${height.toFixed(2)} m`;
+      el.formulaNote.textContent = `H = ${dist.toFixed(1)} × [tan(${state.apexDeg.toFixed(1)}°) - tan(${state.baseDeg.toFixed(1)}°)]`;
+    }
+
+    function captureAngle(target) {
+      hideMessage();
+      if (!state.sensorActive) {
+        showMessage("Activá el sensor antes de fijar un ángulo.");
+        return;
+      }
+      const angle = Number(state.calibratedElevationDeg.toFixed(1));
+      if (target === "apex") {
+        state.apexDeg = angle;
+      } else {
+        state.baseDeg = angle;
+      }
+      recalculateHeight();
+    }
+
+    function clearAngles() {
+      state.apexDeg = null;
+      state.baseDeg = null;
+      state.lastHeightM = null;
+      recalculateHeight();
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.records = parsed;
+        }
+      } catch (_) {
+        state.records = [];
+      }
+      renderRecords();
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+      } catch (_) {}
+    }
+
+    function renderRecords() {
+      el.recordCount.textContent = String(state.records.length);
+
+      if (state.records.length === 0) {
+        el.recordsBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      el.recordsBody.innerHTML = state.records
+        .map((rec, idx) => `
+          <tr>
+            <td><strong>${escapeHtml(rec.id)}</strong></td>
+            <td>${escapeHtml(rec.species || "-")}</td>
+            <td>${rec.distanceM.toFixed(1)}</td>
+            <td>${rec.apexDeg.toFixed(1)}</td>
+            <td>${rec.baseDeg.toFixed(1)}</td>
+            <td><strong>${rec.heightM.toFixed(2)}</strong></td>
+            <td>${rec.over45 ? "SÍ (&gt;45°)" : "No"}</td>
+            <td>
+              <button class="btn-secondary btn-sm" type="button" onclick="deleteRecord(${idx})">✕</button>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function deleteRecord(index) {
+      state.records.splice(index, 1);
+      persistRecords();
+      renderRecords();
+    }
+    window.deleteRecord = deleteRecord;
+
+    function saveRecord() {
+      hideMessage();
+      recalculateHeight();
+
+      const dist = parseFloat(el.distanceInput.value);
+      if (Number.isNaN(dist) || dist <= 0) {
+        showMessage("Ingresá una distancia horizontal válida mayor a 0 metros.");
+        return;
+      }
+      if (state.apexDeg === null || state.baseDeg === null || state.lastHeightM === null) {
+        showMessage("Fijá el ángulo del ápice y de la base antes de guardar.");
+        return;
+      }
+
+      const autoNum = `ARB-${String(state.records.length + 1).padStart(2, "0")}`;
+      const id = el.treeIdInput.value.trim() || autoNum;
+      const species = el.speciesInput.value.trim();
+      const notes = el.notesInput.value.trim();
+      const over45 = Math.abs(state.apexDeg) > 45 || Math.abs(state.baseDeg) > 45;
+
+      state.records.unshift({
+        timestamp: new Date().toISOString(),
+        id,
+        species,
+        distanceM: dist,
+        apexDeg: state.apexDeg,
+        baseDeg: state.baseDeg,
+        heightM: Number(state.lastHeightM.toFixed(2)),
+        over45,
+        notes
+      });
+
+      persistRecords();
+      renderRecords();
+
+      el.treeIdInput.value = `ARB-${String(state.records.length + 1).padStart(2, "0")}`;
+      el.notesInput.value = "";
+      clearAngles();
+    }
+
+    function csvEscape(value) {
+      const str = String(value ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function exportCsv() {
+      hideMessage();
+      if (state.records.length === 0) {
+        showMessage("No hay mediciones en la planilla para exportar.");
+        return;
+      }
+
+      const headers = [
+        "Fecha_Hora",
+        "ID_Arbol",
+        "Especie",
+        "Distancia_m",
+        "Angulo_Apice_deg",
+        "Angulo_Base_deg",
+        "Altura_m",
+        "Supera_45_deg",
+        "Observaciones"
+      ];
+
+      const lines = [headers.map(csvEscape).join(",")];
+      for (const r of state.records) {
+        lines.push([
+          r.timestamp,
+          r.id,
+          r.species,
+          r.distanceM,
+          r.apexDeg,
+          r.baseDeg,
+          r.heightM,
+          r.over45 ? "SI" : "NO",
+          r.notes
+        ].map(csvEscape).join(","));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `mediciones_altura_arboles_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    el.btnEnableSensors.addEventListener("click", enableSensors);
+    el.btnToggleCamera.addEventListener("click", toggleCamera);
+    el.btnCalibrateZero.addEventListener("click", calibrateZero);
+    el.btnCaptureApex.addEventListener("click", () => captureAngle("apex"));
+    el.btnCaptureBase.addEventListener("click", () => captureAngle("base"));
+    el.btnClearAngles.addEventListener("click", clearAngles);
+    el.distanceInput.addEventListener("input", recalculateHeight);
+    el.btnSaveRecord.addEventListener("click", saveRecord);
+    el.btnExportCsv.addEventListener("click", exportCsv);
+    el.btnClearAll.addEventListener("click", () => {
+      if (state.records.length === 0) return;
+      state.records = [];
+      persistRecords();
+      renderRecords();
+    });
+
+    if (
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission !== "function"
+    ) {
+      window.addEventListener("deviceorientation", handleOrientation, true);
+      state.sensorActive = true;
+      el.sensorStatus.textContent = "Sensor: listo";
+    }
+
+    el.treeIdInput.value = "ARB-01";
+    loadRecords();
+  </script>
+</body>
+</html>
