@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hipsómetro de Campo - Cátedra de Dasonomía</title>
+  <title>Hipsómetro de Campo</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -37,11 +37,11 @@
     header {
       background: var(--panel-2);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -50,39 +50,27 @@
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
     .faculty-logo {
-      height: 44px;
+      height: 64px;
       width: auto;
-      max-width: 110px;
+      max-width: 170px;
       object-fit: contain;
-      background: rgba(255, 255, 255, 0.94);
-      padding: 3px 6px;
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 4px 8px;
+      border-radius: 10px;
       flex-shrink: 0;
-    }
-
-    .brand-titles {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
       line-height: 1.2;
-    }
-
-    .chair-subtitle {
-      font-size: 0.82rem;
-      color: #86efac;
-      font-weight: 700;
-      margin-top: 2px;
     }
 
     .badge {
@@ -265,12 +253,6 @@
       font-weight: 800;
     }
 
-    .hud-pill.warn {
-      background: rgba(127, 29, 29, 0.92);
-      border-color: #fca5a5;
-      color: #fecaca;
-    }
-
     .alert-banner {
       margin-top: 10px;
       padding: 10px 12px;
@@ -284,10 +266,10 @@
       display: block;
     }
 
-    .alert-banner.angle-alert {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid var(--warn);
-      color: #fde68a;
+    .alert-banner.info-alert {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--info);
+      color: #bae6fd;
     }
 
     .alert-banner.error-alert {
@@ -441,11 +423,12 @@
       text-align: center;
       font-size: 0.92rem;
       color: #e2e8f0;
+      line-height: 1.5;
     }
 
     .dev-credit-card strong {
       color: #86efac;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
   </style>
 </head>
@@ -458,16 +441,13 @@
         class="faculty-logo"
         onerror="this.style.display='none'"
       />
-      <div class="brand-titles">
-        <h1>Hipsómetro de Campo</h1>
-        <span class="chair-subtitle">Cátedra de Dasonomía</span>
-      </div>
+      <h1>Hipsómetro de Campo</h1>
     </div>
     <span id="sensorStatus" class="badge">Sensor: pendiente</span>
   </header>
 
   <main>
-    <!-- 1. Distancia al árbol (ubicada antes de la cámara) -->
+    <!-- 1. Distancia al árbol -->
     <section class="card">
       <div class="card-title">1. Distancia Horizontal</div>
       <label for="distanceInput">Distancia al árbol en metros (m)</label>
@@ -507,10 +487,6 @@
             <div class="reticle-dot"></div>
           </div>
         </div>
-      </div>
-
-      <div id="angleAlert" class="alert-banner angle-alert">
-        ⚠️ <strong>Ángulo mayor a 45°:</strong> por encima de 45° aumenta el error trigonométrico. Conviene alejarse más del árbol.
       </div>
 
       <div id="msgAlert" class="alert-banner error-alert"></div>
@@ -572,20 +548,19 @@
               <th>α (°)</th>
               <th>β (°)</th>
               <th>Altura (m)</th>
-              <th>Alerta &gt;45°</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="recordsBody">
             <tr>
-              <td colspan="7" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+              <td colspan="6" class="empty-msg">Todavía no hay mediciones guardadas.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Crédito del desarrollador visible al final -->
+    <!-- Crédito institucional y del desarrollador -->
     <div class="dev-credit-card">
       Cátedra de Dasonomía<br />
       <strong>Desarrollador Ing. Ftal Ramiro Vicente</strong>
@@ -593,7 +568,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "hipsometro_dasonomia_v2";
+    const STORAGE_KEY = "hipsometro_campo_v5";
 
     const state = {
       rawElevationDeg: 0,
@@ -616,7 +591,6 @@
       camFallback: document.getElementById("camFallback"),
       liveAngleHud: document.getElementById("liveAngleHud"),
       offsetHud: document.getElementById("offsetHud"),
-      angleAlert: document.getElementById("angleAlert"),
       msgAlert: document.getElementById("msgAlert"),
       distanceInput: document.getElementById("distanceInput"),
       btnCaptureApex: document.getElementById("btnCaptureApex"),
@@ -636,7 +610,7 @@
 
     function showMessage(text, isError = true) {
       el.msgAlert.textContent = text;
-      el.msgAlert.className = "alert-banner show " + (isError ? "error-alert" : "angle-alert");
+      el.msgAlert.className = "alert-banner show " + (isError ? "error-alert" : "info-alert");
     }
 
     function hideMessage() {
@@ -654,7 +628,6 @@
       return `${sign}${val.toFixed(1)}°`;
     }
 
-    // Calcula elevación respecto a la horizontal (0° cuando el teléfono está vertical apuntando al horizonte)
     function computeElevationFromOrientation(event) {
       if (typeof event.beta !== "number") return null;
       const screenAngle = (screen.orientation && typeof screen.orientation.angle === "number")
@@ -675,13 +648,8 @@
       state.rawElevationDeg = elev;
       state.calibratedElevationDeg = elev - state.zeroOffsetDeg;
 
-      const absAngle = Math.abs(state.calibratedElevationDeg);
-      const over45 = absAngle > 45;
-
       el.liveAngleHud.textContent = `Ángulo: ${formatDeg(state.calibratedElevationDeg)}`;
-      el.liveAngleHud.classList.toggle("warn", over45);
       el.offsetHud.textContent = `Cero: ${formatDeg(state.zeroOffsetDeg)}`;
-      el.angleAlert.classList.toggle("show", over45);
     }
 
     async function enableSensors() {
@@ -768,11 +736,9 @@
         return;
       }
 
-      // Limitamos ángulos extremos (+/- 85°) para evitar división por cero en tan(90°)
       const clampedApex = Math.max(-85, Math.min(85, state.apexDeg));
       const clampedBase = Math.max(-85, Math.min(85, state.baseDeg));
 
-      // Uso de diferencia trigonométrica absoluta para evitar errores de inversión de eje según fabricante
       const tanApex = Math.tan(degToRad(clampedApex));
       const tanBase = Math.tan(degToRad(clampedBase));
       const height = dist * Math.abs(tanApex - tanBase);
@@ -836,7 +802,7 @@
       if (state.records.length === 0) {
         el.recordsBody.innerHTML = `
           <tr>
-            <td colspan="7" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+            <td colspan="6" class="empty-msg">Todavía no hay mediciones guardadas.</td>
           </tr>
         `;
         return;
@@ -850,7 +816,6 @@
             <td>${rec.apexDeg.toFixed(1)}</td>
             <td>${rec.baseDeg.toFixed(1)}</td>
             <td><strong>${rec.heightM.toFixed(2)}</strong></td>
-            <td>${rec.over45 ? "SÍ (&gt;45°)" : "No"}</td>
             <td>
               <button class="btn-secondary btn-sm" type="button" onclick="deleteRecord(${idx})">✕</button>
             </td>
@@ -881,15 +846,12 @@
         return;
       }
 
-      const over45 = Math.abs(state.apexDeg) > 45 || Math.abs(state.baseDeg) > 45;
-
       state.records.unshift({
         timestamp: new Date().toISOString(),
         distanceM: dist,
         apexDeg: state.apexDeg,
         baseDeg: state.baseDeg,
-        heightM: Number(state.lastHeightM.toFixed(2)),
-        over45
+        heightM: Number(state.lastHeightM.toFixed(2))
       });
 
       persistRecords();
@@ -915,8 +877,7 @@
         "Distancia_m",
         "Angulo_Apice_deg",
         "Angulo_Base_deg",
-        "Altura_m",
-        "Supera_45_deg"
+        "Altura_m"
       ];
 
       const lines = [headers.map(csvEscape).join(",")];
@@ -928,8 +889,7 @@
           r.distanceM,
           r.apexDeg,
           r.baseDeg,
-          r.heightM,
-          r.over45 ? "SI" : "NO"
+          r.heightM
         ].map(csvEscape).join(","));
       });
 
@@ -938,7 +898,7 @@
       const a = document.createElement("a");
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `hipsometro_dasonomia_${dateStr}.csv`;
+      a.download = `hipsometro_campo_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
