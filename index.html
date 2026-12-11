@@ -37,11 +37,11 @@
     header {
       background: var(--panel-2);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -50,38 +50,58 @@
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .faculty-logo {
-      height: 64px;
+      height: 58px;
       width: auto;
-      max-width: 170px;
+      max-width: 145px;
       object-fit: contain;
       background: rgba(255, 255, 255, 0.95);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 10px;
       flex-shrink: 0;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
       line-height: 1.2;
     }
 
+    /* Indicador compacto apilado en 2 líneas */
     .badge {
-      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       padding: 4px 8px;
-      border-radius: 999px;
+      border-radius: 10px;
       background: #172554;
       color: #93c5fd;
       border: 1px solid #1d4ed8;
-      white-space: nowrap;
+      line-height: 1.15;
       flex-shrink: 0;
+      min-width: 64px;
+    }
+
+    .badge-top {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .badge-bottom {
+      font-size: 0.75rem;
+      font-weight: 800;
     }
 
     main {
@@ -145,6 +165,7 @@
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid var(--border);
+      cursor: pointer;
     }
 
     video {
@@ -443,7 +464,10 @@
       />
       <h1>Hipsómetro de Campo</h1>
     </div>
-    <span id="sensorStatus" class="badge">Sensor: pendiente</span>
+    <div id="sensorStatus" class="badge">
+      <span class="badge-top">Sensor</span>
+      <span id="sensorStateText" class="badge-bottom">pendiente</span>
+    </div>
   </header>
 
   <main>
@@ -458,18 +482,17 @@
     <section class="card">
       <div class="card-title">2. Visor y Captura de Ángulos</div>
 
-      <div class="grid-3" style="margin-bottom: 10px;">
-        <button id="btnEnableSensors" class="btn-info" type="button">Activar Sensor</button>
-        <button id="btnToggleCamera" class="btn-secondary" type="button">Iniciar Cámara</button>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <button id="btnEnableSensors" class="btn-info" type="button">Activar Sensor (iOS)</button>
         <button id="btnCalibrateZero" class="btn-secondary" type="button">Calibrar 0°</button>
       </div>
 
-      <div class="viewport-wrap">
+      <div id="viewportWrap" class="viewport-wrap">
         <video id="videoFeed" autoplay playsinline muted></video>
         <div id="camFallback" class="cam-fallback">
-          <strong>Visor de cámara apagado</strong>
+          <strong>Iniciando cámara trasera...</strong>
           <small style="margin-top: 6px; max-width: 280px;">
-            Tocá "Iniciar Cámara" para apuntar con el cuadrante al ápice y a la base del árbol.
+            Si tu navegador pide permiso, tocá "Permitir". Si no se abre sola, tocá este recuadro.
           </small>
         </div>
 
@@ -568,7 +591,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "hipsometro_campo_v5";
+    const STORAGE_KEY = "hipsometro_campo_v7";
 
     const state = {
       rawElevationDeg: 0,
@@ -584,9 +607,10 @@
 
     const el = {
       sensorStatus: document.getElementById("sensorStatus"),
+      sensorStateText: document.getElementById("sensorStateText"),
       btnEnableSensors: document.getElementById("btnEnableSensors"),
-      btnToggleCamera: document.getElementById("btnToggleCamera"),
       btnCalibrateZero: document.getElementById("btnCalibrateZero"),
+      viewportWrap: document.getElementById("viewportWrap"),
       videoFeed: document.getElementById("videoFeed"),
       camFallback: document.getElementById("camFallback"),
       liveAngleHud: document.getElementById("liveAngleHud"),
@@ -652,6 +676,13 @@
       el.offsetHud.textContent = `Cero: ${formatDeg(state.zeroOffsetDeg)}`;
     }
 
+    function markSensorBadgeActive() {
+      el.sensorStateText.textContent = "activo";
+      el.sensorStatus.style.background = "#052e16";
+      el.sensorStatus.style.color = "#86efac";
+      el.sensorStatus.style.borderColor = "#16a34a";
+    }
+
     async function enableSensors() {
       hideMessage();
       try {
@@ -670,25 +701,14 @@
           window.addEventListener("deviceorientation", handleOrientation, true);
           state.sensorActive = true;
         }
-        el.sensorStatus.textContent = "Sensor: activo";
-        el.sensorStatus.style.background = "#052e16";
-        el.sensorStatus.style.color = "#86efac";
-        el.sensorStatus.style.borderColor = "#16a34a";
+        markSensorBadgeActive();
       } catch (err) {
         showMessage("No se pudo activar el sensor: " + err.message);
       }
     }
 
-    async function toggleCamera() {
-      hideMessage();
-      if (state.cameraStream) {
-        state.cameraStream.getTracks().forEach((t) => t.stop());
-        state.cameraStream = null;
-        el.videoFeed.srcObject = null;
-        el.camFallback.classList.remove("hidden");
-        el.btnToggleCamera.textContent = "Iniciar Cámara";
-        return;
-      }
+    async function startCamera() {
+      if (state.cameraStream) return;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showMessage("Este navegador no soporta cámara o la página no está en HTTPS.");
@@ -703,9 +723,13 @@
         state.cameraStream = stream;
         el.videoFeed.srcObject = stream;
         el.camFallback.classList.add("hidden");
-        el.btnToggleCamera.textContent = "Apagar Cámara";
       } catch (err) {
-        showMessage("No se pudo abrir la cámara trasera: " + err.message);
+        el.camFallback.innerHTML = `
+          <strong>Cámara en espera de permiso</strong>
+          <small style="margin-top: 6px; max-width: 280px;">
+            Tocá acá para activar la cámara trasera (${err.message}).
+          </small>
+        `;
       }
     }
 
@@ -906,8 +930,8 @@
     }
 
     el.btnEnableSensors.addEventListener("click", enableSensors);
-    el.btnToggleCamera.addEventListener("click", toggleCamera);
     el.btnCalibrateZero.addEventListener("click", calibrateZero);
+    el.viewportWrap.addEventListener("click", startCamera);
     el.btnCaptureApex.addEventListener("click", () => captureAngle("apex"));
     el.btnCaptureBase.addEventListener("click", () => captureAngle("base"));
     el.btnClearAngles.addEventListener("click", clearAngles);
@@ -927,10 +951,12 @@
     ) {
       window.addEventListener("deviceorientation", handleOrientation, true);
       state.sensorActive = true;
-      el.sensorStatus.textContent = "Sensor: activo";
+      markSensorBadgeActive();
     }
 
     loadRecords();
+    window.addEventListener("DOMContentLoaded", startCamera);
+    startCamera();
   </script>
 </body>
 </html>
