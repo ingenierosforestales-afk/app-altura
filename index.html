@@ -12,7 +12,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
-      --accent-dark: #15803d;
       --warn: #f59e0b;
       --danger: #ef4444;
       --info: #38bdf8;
@@ -38,11 +37,11 @@
     header {
       background: var(--panel-2);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -56,11 +55,11 @@
     }
 
     .faculty-logo {
-      height: 42px;
+      height: 44px;
       width: auto;
       max-width: 110px;
       object-fit: contain;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       padding: 3px 6px;
       border-radius: 8px;
       flex-shrink: 0;
@@ -74,21 +73,20 @@
 
     header h1 {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
       line-height: 1.2;
     }
 
     .chair-subtitle {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: #86efac;
-      font-weight: 600;
+      font-weight: 700;
       margin-top: 2px;
     }
 
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 8px;
       border-radius: 999px;
       background: #172554;
@@ -125,12 +123,36 @@
       font-weight: 700;
     }
 
-    /* Visor de cámara + retículo */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--info);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    /* Visor de cámara + retículo ampliado */
     .viewport-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 360px;
+      aspect-ratio: 3 / 4;
+      max-height: 440px;
       background: #020617;
       border-radius: 12px;
       overflow: hidden;
@@ -161,7 +183,7 @@
       display: none;
     }
 
-    /* Retículo central */
+    /* Cuadrante / Retículo grande */
     .reticle {
       position: absolute;
       inset: 0;
@@ -174,33 +196,53 @@
     .reticle-h-line {
       position: absolute;
       width: 100%;
-      height: 2px;
-      background: rgba(56, 189, 248, 0.55);
+      height: 3px;
+      background: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .reticle-v-line {
+      position: absolute;
+      height: 100%;
+      width: 2px;
+      background: rgba(56, 189, 248, 0.45);
+    }
+
+    .reticle-box {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border: 3px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.9), inset 0 0 12px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .reticle-cross-h {
-      position: relative;
-      width: 54px;
-      height: 2px;
-      background: #f8fafc;
-      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+      position: absolute;
+      width: 110px;
+      height: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
     }
 
     .reticle-cross-v {
       position: absolute;
-      width: 2px;
-      height: 54px;
-      background: #f8fafc;
-      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+      width: 3px;
+      height: 110px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
     }
 
-    .reticle-ring {
+    .reticle-dot {
       position: absolute;
-      width: 26px;
-      height: 26px;
-      border: 2px solid var(--accent);
+      width: 12px;
+      height: 12px;
+      background: #ef4444;
+      border: 2px solid #ffffff;
       border-radius: 50%;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
     }
 
     .hud-top {
@@ -215,17 +257,16 @@
     }
 
     .hud-pill {
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      padding: 5px 10px;
+      background: rgba(2, 6, 23, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
     }
 
     .hud-pill.warn {
-      background: rgba(127, 29, 29, 0.88);
+      background: rgba(127, 29, 29, 0.92);
       border-color: #fca5a5;
       color: #fecaca;
     }
@@ -267,33 +308,10 @@
       gap: 8px;
     }
 
-    @media (max-width: 520px) {
-      .grid-2, .grid-3 {
+    @media (max-width: 480px) {
+      .grid-3 {
         grid-template-columns: 1fr;
       }
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    input:focus, select:focus {
-      outline: 2px solid var(--info);
-      border-color: transparent;
     }
 
     button {
@@ -309,11 +327,6 @@
 
     button:active {
       transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -382,10 +395,11 @@
     }
 
     .height-big {
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 900;
       color: #4ade80;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .table-wrap {
@@ -419,19 +433,19 @@
       padding: 14px 0;
     }
 
-    footer {
-      margin-top: 18px;
+    .dev-credit-card {
       background: var(--panel-2);
-      border-top: 1px solid var(--border);
-      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
       text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.92rem;
+      color: #e2e8f0;
     }
 
-    footer strong {
-      color: var(--text);
-      font-weight: 600;
+    .dev-credit-card strong {
+      color: #86efac;
+      font-size: 0.98rem;
     }
   </style>
 </head>
@@ -453,9 +467,16 @@
   </header>
 
   <main>
-    <!-- 1. Permisos y Visor -->
+    <!-- 1. Distancia al árbol (ubicada antes de la cámara) -->
     <section class="card">
-      <div class="card-title">1. Cámara y Sensor de Inclinación</div>
+      <div class="card-title">1. Distancia Horizontal</div>
+      <label for="distanceInput">Distancia al árbol en metros (m)</label>
+      <input id="distanceInput" type="number" inputmode="decimal" step="0.1" min="0.5" placeholder="Ej: 15.0" />
+    </section>
+
+    <!-- 2. Cámara y Sensor -->
+    <section class="card">
+      <div class="card-title">2. Visor y Captura de Ángulos</div>
 
       <div class="grid-3" style="margin-bottom: 10px;">
         <button id="btnEnableSensors" class="btn-info" type="button">Activar Sensor</button>
@@ -467,69 +488,45 @@
         <video id="videoFeed" autoplay playsinline muted></video>
         <div id="camFallback" class="cam-fallback">
           <strong>Visor de cámara apagado</strong>
-          <small style="margin-top: 6px; max-width: 300px;">
-            Podés activar la cámara trasera para apuntar con el retículo o usar directamente el ángulo del teléfono.
+          <small style="margin-top: 6px; max-width: 280px;">
+            Tocá "Iniciar Cámara" para apuntar con el cuadrante al ápice y a la base del árbol.
           </small>
         </div>
 
         <div class="hud-top">
           <div id="liveAngleHud" class="hud-pill">Ángulo: 0.0°</div>
-          <div id="offsetHud" class="hud-pill">Offset: 0.0°</div>
+          <div id="offsetHud" class="hud-pill">Cero: 0.0°</div>
         </div>
 
         <div class="reticle" aria-hidden="true">
           <div class="reticle-h-line"></div>
-          <div class="reticle-cross-h"></div>
-          <div class="reticle-cross-v"></div>
-          <div class="reticle-ring"></div>
+          <div class="reticle-v-line"></div>
+          <div class="reticle-box">
+            <div class="reticle-cross-h"></div>
+            <div class="reticle-cross-v"></div>
+            <div class="reticle-dot"></div>
+          </div>
         </div>
       </div>
 
       <div id="angleAlert" class="alert-banner angle-alert">
-        ⚠️ <strong>Ángulo mayor a 45°:</strong> por encima de 45° el error trigonométrico aumenta rápido. Si es posible, alejate un poco del árbol para mejorar la precisión.
+        ⚠️ <strong>Ángulo mayor a 45°:</strong> por encima de 45° aumenta el error trigonométrico. Conviene alejarse más del árbol.
       </div>
 
       <div id="msgAlert" class="alert-banner error-alert"></div>
-    </section>
 
-    <!-- 2. Distancia y Captura de Ángulos -->
-    <section class="card">
-      <div class="card-title">2. Distancia y Captura de Ángulos</div>
-
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div>
-          <label for="distanceInput">Distancia horizontal al árbol (m)</label>
-          <input id="distanceInput" type="number" step="0.1" min="0.5" placeholder="Ej: 15.0" />
-        </div>
-        <div>
-          <label for="treeIdInput">ID / N° de árbol</label>
-          <input id="treeIdInput" type="text" placeholder="Ej: ARB-01" />
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div>
-          <label for="speciesInput">Especie (opcional)</label>
-          <input id="speciesInput" type="text" placeholder="Ej: Neltuma caldenia" />
-        </div>
-        <div>
-          <label for="notesInput">Observaciones (opcional)</label>
-          <input id="notesInput" type="text" placeholder="Ej: Pendiente suave, copa abierta" />
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom: 12px;">
+      <div class="grid-2" style="margin-top: 12px;">
         <button id="btnCaptureApex" class="btn-primary" type="button">Fijar Ápice (Copa)</button>
         <button id="btnCaptureBase" class="btn-warn" type="button">Fijar Base (Tronco)</button>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-3" style="margin-top: 10px;">
         <div class="reading-box">
-          <div class="reading-label">Ángulo Ápice (α)</div>
+          <div class="reading-label">Ápice (α)</div>
           <div id="apexAngleDisplay" class="reading-val">--°</div>
         </div>
         <div class="reading-box">
-          <div class="reading-label">Ángulo Base (β)</div>
+          <div class="reading-label">Base (β)</div>
           <div id="baseAngleDisplay" class="reading-val">--°</div>
         </div>
         <div class="reading-box">
@@ -541,17 +538,17 @@
       <div class="height-result">
         <div>
           <div style="font-size: 0.8rem; color: #bbf7d0; text-transform: uppercase; font-weight: 700;">
-            Altura estimada del árbol
+            Altura total estimada
           </div>
           <div id="formulaNote" style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">
-            Fijá distancia, ápice y base para calcular
+            Ingresá distancia y fijá ápice y base
           </div>
         </div>
         <div id="heightResult" class="height-big">-- m</div>
       </div>
 
       <div class="grid-2" style="margin-top: 12px;">
-        <button id="btnSaveRecord" class="btn-info" type="button">Guardar en Planilla</button>
+        <button id="btnSaveRecord" class="btn-info" type="button">Guardar Medición</button>
         <button id="btnClearAngles" class="btn-secondary" type="button">Limpiar Ángulos</button>
       </div>
     </section>
@@ -559,7 +556,7 @@
     <!-- 3. Planilla de Campo y Exportación CSV -->
     <section class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <div class="card-title" style="margin: 0;">3. Planilla de Campo (<span id="recordCount">0</span>)</div>
+        <div class="card-title" style="margin: 0;">3. Planilla (<span id="recordCount">0</span>)</div>
         <div style="display: flex; gap: 8px;">
           <button id="btnExportCsv" class="btn-primary btn-sm" type="button">Exportar CSV</button>
           <button id="btnClearAll" class="btn-danger btn-sm" type="button">Borrar todo</button>
@@ -570,8 +567,7 @@
         <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Especie</th>
+              <th>N°</th>
               <th>Dist (m)</th>
               <th>α (°)</th>
               <th>β (°)</th>
@@ -582,20 +578,22 @@
           </thead>
           <tbody id="recordsBody">
             <tr>
-              <td colspan="8" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+              <td colspan="7" class="empty-msg">Todavía no hay mediciones guardadas.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
+
+    <!-- Crédito del desarrollador visible al final -->
+    <div class="dev-credit-card">
+      Cátedra de Dasonomía<br />
+      <strong>Desarrollador Ing. Ftal Ramiro Vicente</strong>
+    </div>
   </main>
 
-  <footer>
-    Cátedra de Dasonomía · <strong>Desarrollador Ing. Ftal Ramiro Vicente</strong>
-  </footer>
-
   <script>
-    const STORAGE_KEY = "hipsometro_mediciones_v1";
+    const STORAGE_KEY = "hipsometro_dasonomia_v2";
 
     const state = {
       rawElevationDeg: 0,
@@ -621,9 +619,6 @@
       angleAlert: document.getElementById("angleAlert"),
       msgAlert: document.getElementById("msgAlert"),
       distanceInput: document.getElementById("distanceInput"),
-      treeIdInput: document.getElementById("treeIdInput"),
-      speciesInput: document.getElementById("speciesInput"),
-      notesInput: document.getElementById("notesInput"),
       btnCaptureApex: document.getElementById("btnCaptureApex"),
       btnCaptureBase: document.getElementById("btnCaptureBase"),
       apexAngleDisplay: document.getElementById("apexAngleDisplay"),
@@ -659,15 +654,16 @@
       return `${sign}${val.toFixed(1)}°`;
     }
 
+    // Calcula elevación respecto a la horizontal (0° cuando el teléfono está vertical apuntando al horizonte)
     function computeElevationFromOrientation(event) {
       if (typeof event.beta !== "number") return null;
       const screenAngle = (screen.orientation && typeof screen.orientation.angle === "number")
         ? screen.orientation.angle
         : (typeof window.orientation === "number" ? window.orientation : 0);
 
-      let elevation = 90 - event.beta;
+      let elevation = event.beta - 90;
       if (Math.abs(screenAngle) === 90) {
-        elevation = typeof event.gamma === "number" ? -event.gamma : elevation;
+        elevation = typeof event.gamma === "number" ? Math.abs(event.gamma) - 90 : elevation;
       }
       return elevation;
     }
@@ -684,7 +680,7 @@
 
       el.liveAngleHud.textContent = `Ángulo: ${formatDeg(state.calibratedElevationDeg)}`;
       el.liveAngleHud.classList.toggle("warn", over45);
-      el.offsetHud.textContent = `Offset: ${formatDeg(state.zeroOffsetDeg)}`;
+      el.offsetHud.textContent = `Cero: ${formatDeg(state.zeroOffsetDeg)}`;
       el.angleAlert.classList.toggle("show", over45);
     }
 
@@ -697,7 +693,7 @@
         ) {
           const response = await DeviceOrientationEvent.requestPermission();
           if (response !== "granted") {
-            showMessage("Permiso de sensor denegado en el dispositivo. Revisá los ajustes del navegador.");
+            showMessage("Permiso de sensor denegado. Habilitalo en los ajustes del navegador.");
             return;
           }
         }
@@ -727,7 +723,7 @@
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showMessage("Este navegador no soporta acceso a cámara o la conexión no es HTTPS.");
+        showMessage("Este navegador no soporta cámara o la página no está en HTTPS.");
         return;
       }
 
@@ -748,16 +744,17 @@
     function calibrateZero() {
       hideMessage();
       if (!state.sensorActive) {
-        showMessage("Primero activá el sensor para poder calibrar a 0°.");
+        showMessage("Primero activá el sensor para calibrar el 0°.");
         return;
       }
       state.zeroOffsetDeg = state.rawElevationDeg;
-      el.offsetHud.textContent = `Offset: ${formatDeg(state.zeroOffsetDeg)}`;
-      showMessage(`Cero calibrado (offset aplicado: ${formatDeg(state.zeroOffsetDeg)}).`, false);
+      el.offsetHud.textContent = `Cero: ${formatDeg(state.zeroOffsetDeg)}`;
+      showMessage(`Cero horizontal calibrado (${formatDeg(state.zeroOffsetDeg)}).`, false);
     }
 
     function recalculateHeight() {
-      const dist = parseFloat(el.distanceInput.value);
+      const rawDist = String(el.distanceInput.value || "").replace(",", ".");
+      const dist = parseFloat(rawDist);
       const hasDist = !Number.isNaN(dist) && dist > 0;
       el.distDisplay.textContent = hasDist ? `${dist.toFixed(1)} m` : "-- m";
 
@@ -767,30 +764,35 @@
       if (!hasDist || state.apexDeg === null || state.baseDeg === null) {
         state.lastHeightM = null;
         el.heightResult.textContent = "-- m";
-        el.formulaNote.textContent = "Fijá distancia, ápice y base para calcular";
+        el.formulaNote.textContent = "Ingresá distancia y fijá ápice y base";
         return;
       }
 
-      const tanTop = Math.tan(degToRad(state.apexDeg));
-      const tanBottom = Math.tan(degToRad(state.baseDeg));
-      const height = dist * (tanTop - tanBottom);
+      // Limitamos ángulos extremos (+/- 85°) para evitar división por cero en tan(90°)
+      const clampedApex = Math.max(-85, Math.min(85, state.apexDeg));
+      const clampedBase = Math.max(-85, Math.min(85, state.baseDeg));
 
-      if (!Number.isFinite(height) || height < 0) {
+      // Uso de diferencia trigonométrica absoluta para evitar errores de inversión de eje según fabricante
+      const tanApex = Math.tan(degToRad(clampedApex));
+      const tanBase = Math.tan(degToRad(clampedBase));
+      const height = dist * Math.abs(tanApex - tanBase);
+
+      if (!Number.isFinite(height) || height <= 0) {
         state.lastHeightM = null;
-        el.heightResult.textContent = "Error";
-        el.formulaNote.textContent = "Verificá los ángulos de ápice y base";
+        el.heightResult.textContent = "-- m";
+        el.formulaNote.textContent = "Ápice y base tienen el mismo ángulo; volvé a apuntar";
         return;
       }
 
       state.lastHeightM = height;
       el.heightResult.textContent = `${height.toFixed(2)} m`;
-      el.formulaNote.textContent = `H = ${dist.toFixed(1)} × [tan(${state.apexDeg.toFixed(1)}°) - tan(${state.baseDeg.toFixed(1)}°)]`;
+      el.formulaNote.textContent = `H = ${dist.toFixed(1)} m × |tan(${clampedApex.toFixed(1)}°) - tan(${clampedBase.toFixed(1)}°)|`;
     }
 
     function captureAngle(target) {
       hideMessage();
       if (!state.sensorActive) {
-        showMessage("Activá el sensor antes de fijar un ángulo.");
+        showMessage("Tocá 'Activar Sensor' antes de fijar un ángulo.");
         return;
       }
       const angle = Number(state.calibratedElevationDeg.toFixed(1));
@@ -834,7 +836,7 @@
       if (state.records.length === 0) {
         el.recordsBody.innerHTML = `
           <tr>
-            <td colspan="8" class="empty-msg">Todavía no hay mediciones guardadas.</td>
+            <td colspan="7" class="empty-msg">Todavía no hay mediciones guardadas.</td>
           </tr>
         `;
         return;
@@ -843,8 +845,7 @@
       el.recordsBody.innerHTML = state.records
         .map((rec, idx) => `
           <tr>
-            <td><strong>${escapeHtml(rec.id)}</strong></td>
-            <td>${escapeHtml(rec.species || "-")}</td>
+            <td><strong>#${state.records.length - idx}</strong></td>
             <td>${rec.distanceM.toFixed(1)}</td>
             <td>${rec.apexDeg.toFixed(1)}</td>
             <td>${rec.baseDeg.toFixed(1)}</td>
@@ -869,9 +870,10 @@
       hideMessage();
       recalculateHeight();
 
-      const dist = parseFloat(el.distanceInput.value);
+      const rawDist = String(el.distanceInput.value || "").replace(",", ".");
+      const dist = parseFloat(rawDist);
       if (Number.isNaN(dist) || dist <= 0) {
-        showMessage("Ingresá una distancia horizontal válida mayor a 0 metros.");
+        showMessage("Ingresá una distancia horizontal válida en el paso 1.");
         return;
       }
       if (state.apexDeg === null || state.baseDeg === null || state.lastHeightM === null) {
@@ -879,29 +881,19 @@
         return;
       }
 
-      const autoNum = `ARB-${String(state.records.length + 1).padStart(2, "0")}`;
-      const id = el.treeIdInput.value.trim() || autoNum;
-      const species = el.speciesInput.value.trim();
-      const notes = el.notesInput.value.trim();
       const over45 = Math.abs(state.apexDeg) > 45 || Math.abs(state.baseDeg) > 45;
 
       state.records.unshift({
         timestamp: new Date().toISOString(),
-        id,
-        species,
         distanceM: dist,
         apexDeg: state.apexDeg,
         baseDeg: state.baseDeg,
         heightM: Number(state.lastHeightM.toFixed(2)),
-        over45,
-        notes
+        over45
       });
 
       persistRecords();
       renderRecords();
-
-      el.treeIdInput.value = `ARB-${String(state.records.length + 1).padStart(2, "0")}`;
-      el.notesInput.value = "";
       clearAngles();
     }
 
@@ -913,55 +905,44 @@
     function exportCsv() {
       hideMessage();
       if (state.records.length === 0) {
-        showMessage("No hay mediciones en la planilla para exportar.");
+        showMessage("No hay mediciones guardadas para exportar.");
         return;
       }
 
       const headers = [
+        "N_Medicion",
         "Fecha_Hora",
-        "ID_Arbol",
-        "Especie",
         "Distancia_m",
         "Angulo_Apice_deg",
         "Angulo_Base_deg",
         "Altura_m",
-        "Supera_45_deg",
-        "Observaciones"
+        "Supera_45_deg"
       ];
 
       const lines = [headers.map(csvEscape).join(",")];
-      for (const r of state.records) {
+      const total = state.records.length;
+      state.records.forEach((r, idx) => {
         lines.push([
+          total - idx,
           r.timestamp,
-          r.id,
-          r.species,
           r.distanceM,
           r.apexDeg,
           r.baseDeg,
           r.heightM,
-          r.over45 ? "SI" : "NO",
-          r.notes
+          r.over45 ? "SI" : "NO"
         ].map(csvEscape).join(","));
-      }
+      });
 
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `mediciones_altura_arboles_${dateStr}.csv`;
+      a.download = `hipsometro_dasonomia_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     el.btnEnableSensors.addEventListener("click", enableSensors);
@@ -986,10 +967,9 @@
     ) {
       window.addEventListener("deviceorientation", handleOrientation, true);
       state.sensorActive = true;
-      el.sensorStatus.textContent = "Sensor: listo";
+      el.sensorStatus.textContent = "Sensor: activo";
     }
 
-    el.treeIdInput.value = "ARB-01";
     loadRecords();
   </script>
 </body>
